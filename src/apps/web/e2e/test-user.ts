@@ -10,5 +10,5 @@ export const hasTestUser = !!(testUser.email && testUser.password)
 export const missingTestUserReason =
   'Set E2E_USER_EMAIL and E2E_USER_PASSWORD to run signed-in tests'
 
-// Saved session for the signed-in projects (gitignored).
+// Session saved by auth.setup.ts for the signed-in specs (gitignored).
 export const authFile = 'e2e/.auth/user.json'

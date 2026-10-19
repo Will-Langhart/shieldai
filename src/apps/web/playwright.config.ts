@@ -1,5 +1,4 @@
 import { defineConfig, devices } from '@playwright/test'
-import { authFile, hasTestUser } from './e2e/test-user'
 
 // Point the suite at an already-deployed URL (e.g. a Vercel preview) with
 // PLAYWRIGHT_BASE_URL; otherwise Playwright boots the app itself.
@@ -8,11 +7,6 @@ const isCI = !!process.env.CI
 // Override when :3001 is taken by another local app.
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3001)
 const localURL = `http://localhost:${port}`
-
-// Signed-in specs (*.auth.spec.ts) reuse a session saved by e2e/auth.setup.ts.
-// Without E2E_USER_EMAIL / E2E_USER_PASSWORD they skip instead of failing.
-const signedIn = { storageState: hasTestUser ? authFile : undefined }
-const authSpecs = /.*\.auth\.spec\.ts/
 
 export default defineConfig({
   testDir: './e2e',
@@ -26,22 +20,19 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
+  // Every browser runs every spec. The setup project signs in the e2e user
+  // first; *.auth.spec.ts files opt into that session with test.use.
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: authSpecs },
-    { name: 'mobile-safari', use: { ...devices['iPhone 13'] }, testIgnore: authSpecs },
-    {
-      name: 'chromium-signed-in',
-      use: { ...devices['Desktop Chrome'], ...signedIn },
-      testMatch: authSpecs,
-      dependencies: ['setup'],
-    },
-    {
-      name: 'mobile-safari-signed-in',
-      use: { ...devices['iPhone 13'], ...signedIn },
-      testMatch: authSpecs,
-      dependencies: ['setup'],
-    },
+    ...[
+      { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+      { name: 'Mobile Chrome', use: { ...devices['Pixel 5'] } },
+      { name: 'Mobile Safari', use: { ...devices['iPhone 12'] } },
+      { name: 'Microsoft Edge', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
+      { name: 'Google Chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
+    ].map((project) => ({ ...project, dependencies: ['setup'] })),
   ],
   webServer: externalBaseURL
     ? undefined

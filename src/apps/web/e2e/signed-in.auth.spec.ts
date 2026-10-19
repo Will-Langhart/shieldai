@@ -1,8 +1,10 @@
 import { test, expect, type Page } from '@playwright/test'
 import { trackPageErrors } from './page-errors'
-import { hasTestUser, missingTestUserReason } from './test-user'
+import { authFile, hasTestUser, missingTestUserReason } from './test-user'
 
 test.skip(!hasTestUser, missingTestUserReason)
+// Reuse the session saved by auth.setup.ts.
+test.use({ storageState: hasTestUser ? authFile : undefined })
 
 // api.bible returns passage HTML with one data-number span per verse, which
 // Bible.tsx splits into verses. Served locally so the test needs no BIBLE_API_KEY.
