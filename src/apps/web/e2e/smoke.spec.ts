@@ -1,12 +1,5 @@
-import { test, expect, type Page } from '@playwright/test'
-
-// Fail any test whose page throws an uncaught exception (hydration crashes,
-// missing env, bad imports) — the cheapest signal that a page is broken.
-function trackPageErrors(page: Page) {
-  const errors: string[] = []
-  page.on('pageerror', (err) => errors.push(err.message))
-  return errors
-}
+import { test, expect } from '@playwright/test'
+import { trackPageErrors } from './page-errors'
 
 test.describe('smoke', () => {
   test('health endpoint responds', async ({ request }) => {

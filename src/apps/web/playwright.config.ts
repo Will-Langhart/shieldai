@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { authFile, hasTestUser } from './e2e/test-user'
 
 // Point the suite at an already-deployed URL (e.g. a Vercel preview) with
 // PLAYWRIGHT_BASE_URL; otherwise Playwright boots the app itself.
@@ -7,6 +8,11 @@ const isCI = !!process.env.CI
 // Override when :3001 is taken by another local app.
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3001)
 const localURL = `http://localhost:${port}`
+
+// Signed-in specs (*.auth.spec.ts) reuse a session saved by e2e/auth.setup.ts.
+// Without E2E_USER_EMAIL / E2E_USER_PASSWORD they skip instead of failing.
+const signedIn = { storageState: hasTestUser ? authFile : undefined }
+const authSpecs = /.*\.auth\.spec\.ts/
 
 export default defineConfig({
   testDir: './e2e',
@@ -21,8 +27,21 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: authSpecs },
+    { name: 'mobile-safari', use: { ...devices['iPhone 13'] }, testIgnore: authSpecs },
+    {
+      name: 'chromium-signed-in',
+      use: { ...devices['Desktop Chrome'], ...signedIn },
+      testMatch: authSpecs,
+      dependencies: ['setup'],
+    },
+    {
+      name: 'mobile-safari-signed-in',
+      use: { ...devices['iPhone 13'], ...signedIn },
+      testMatch: authSpecs,
+      dependencies: ['setup'],
+    },
   ],
   webServer: externalBaseURL
     ? undefined
