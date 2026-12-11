@@ -106,16 +106,15 @@ Feature gating lives in `src/apps/web/pages/api/subscriptions/check-feature.ts` 
 
 ## Design system
 
-Tailwind custom tokens (web) — NativeWind equivalents (mobile):
+Web palette lives in `src/apps/web/styles/globals.css` under `.warm-theme`, which `_document` puts on `<html>` for every page. Tokens are RGB channel vars, so `shield-*` utilities (with opacity modifiers) follow light/dark. The choice (system/light/dark) is owned by `WarmThemeProvider` in `hooks/useWarmTheme.tsx` and toggled by `components/ui/ThemeToggle.tsx`. Use tokens, never raw `blue-*`/`gray-*`/`red-*` classes.
 
-| Token | Value | Use |
-|---|---|---|
-| `shield-canvas` | `#1A1D24` | Page background |
-| `shield-panel` | `#2C303A` | Cards / panels |
-| `shield-fg` | `#E8EAED` | Primary text |
-| `shield-muted` | `#9CA3AF` | Secondary text |
-| `shield-brand` | `#46A1E2` | Primary blue accent |
-| `shield-accent` | `#E8B44C` | Gold accent |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `shield-canvas` | `#F5F2EA` | `#262624` | Page background |
+| `shield-surface` / `shield-panel` | cream tints | charcoal tints | Cards / panels |
+| `shield-fg` / `shield-muted` | `#1F1E1C` / `#6E6A61` | `#ECE9E1` / `#A39E93` | Text |
+| `shield-brand` | `#B8172D` | `#E5484D` | Crimson brand, primary actions |
+| `shield-danger` / `success` / `warning` | red/green/amber 700 | red/green/amber 400 | Status text, borders, tints |
 
 Splash screen background: `#1A6CF8`. App icon: `src/apps/mobile/assets/images/icon.png`.
 
@@ -206,5 +205,5 @@ Key tables: `conversations`, `messages`, `bible_notes`, `ai_insights`, `subscrip
 - `package-lock.json` at root is frequently dirty (workspace hoisting). Safe to leave unstaged unless intentionally updating deps.
 - `src/apps/web/next.config.js` has `typescript: { ignoreBuildErrors: true }` — TypeScript errors won't fail the Vercel build. Fix errors but don't rely on build failure as a safety net.
 - There is a `chat-enhanced.ts.backup` in `pages/api/` — not a real route, safe to ignore.
-- `src/apps/web` has both a root-level `Header.tsx` / `Footer.tsx` AND `components/layout/Header.tsx` / `Footer.tsx`. The layout versions are the ones actually used. The root-level duplicates are dead code.
+- `src/apps/web` has duplicate headers/footers. Live: `components/Header.tsx` and `components/layout/Footer.tsx`. Dead: `components/layout/Header.tsx` and `components/Footer.tsx`. Many `components/features/bible/*` files (AIBibleInsights, UltimateBibleInterface, EnhancedBibleInterface, …) are also unreferenced and still use the old blue palette.
 - 208 Dependabot alerts on GitHub: Next.js CVEs fixed by upgrading to `next@14.2.35`; Expo chain fixed by upgrading to Expo 56 (breaking — defer until after MVP).

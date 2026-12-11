@@ -11,7 +11,7 @@ export default function BiblePage() {
         description="Read and study Scripture with Shield AI — passages, search, cross-references, study questions, and AI-generated insights to deepen your understanding of the Bible."
         path="/bible"
       />
-      <ProtectedRoute>
+      <ProtectedRoute reason="Sign in to read Scripture, keep margin notes and pick up where you left off.">
         <div className="shield-page-bg">
           <Header showNav />
           <Bible />

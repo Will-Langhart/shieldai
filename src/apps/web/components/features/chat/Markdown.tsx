@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Check, Copy } from 'lucide-react'
+import { splitScriptureRefs } from '../../../utils/scriptureRefs'
 
 /**
  * Renders assistant message content as markdown, styled to match the Shield
@@ -44,22 +45,52 @@ function extractText(node: React.ReactNode): string {
   return ''
 }
 
+/**
+ * Turns scripture references inside plain text children into links that open
+ * the reader at that verse (new tab, so the conversation stays put). Only
+ * direct string children are touched; code and existing links are left alone
+ * because they don't route through this helper.
+ */
+function withScriptureLinks(children: React.ReactNode): React.ReactNode {
+  return React.Children.map(children, (child) => {
+    if (typeof child !== 'string') return child
+    const parts = splitScriptureRefs(child)
+    if (parts.length === 1 && typeof parts[0] === 'string') return child
+    return parts.map((part, i) =>
+      typeof part === 'string' ? (
+        part
+      ) : (
+        <a
+          key={i}
+          href={`/bible?ref=${part.ref}`}
+          target="_blank"
+          rel="noopener"
+          title={`Read ${part.text} in the Bible reader`}
+          className="whitespace-nowrap text-shield-brand underline decoration-shield-brand/30 decoration-1 underline-offset-[3px] transition-colors hover:decoration-shield-brand"
+        >
+          {part.text}
+        </a>
+      )
+    )
+  })
+}
+
 export function Markdown({ content }: { content: string }) {
   return (
     <div className="shield-markdown font-serif text-[16.5px] leading-[1.75] text-shield-fg">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          p: ({ children }) => <p className="mb-4 last:mb-0">{children}</p>,
+          p: ({ children }) => <p className="mb-4 last:mb-0">{withScriptureLinks(children)}</p>,
           h1: ({ children }) => <h1 className="mb-3 mt-5 text-xl font-semibold first:mt-0">{children}</h1>,
           h2: ({ children }) => <h2 className="mb-3 mt-5 text-lg font-semibold first:mt-0">{children}</h2>,
           h3: ({ children }) => <h3 className="mb-2 mt-4 text-base font-semibold first:mt-0">{children}</h3>,
           h4: ({ children }) => <h4 className="mb-2 mt-4 font-sans text-xs font-semibold uppercase tracking-wide text-shield-muted first:mt-0">{children}</h4>,
           ul: ({ children }) => <ul className="mb-4 ml-1 list-disc space-y-2 pl-5 marker:text-shield-muted last:mb-0">{children}</ul>,
           ol: ({ children }) => <ol className="mb-4 ml-1 list-decimal space-y-2 pl-5 marker:text-shield-muted last:mb-0">{children}</ol>,
-          li: ({ children }) => <li className="pl-1">{children}</li>,
-          strong: ({ children }) => <strong className="font-semibold text-shield-fg">{children}</strong>,
-          em: ({ children }) => <em className="italic">{children}</em>,
+          li: ({ children }) => <li className="pl-1">{withScriptureLinks(children)}</li>,
+          strong: ({ children }) => <strong className="font-semibold text-shield-fg">{withScriptureLinks(children)}</strong>,
+          em: ({ children }) => <em className="italic">{withScriptureLinks(children)}</em>,
           a: ({ children, href }) => (
             <a
               href={href}
@@ -99,7 +130,7 @@ export function Markdown({ content }: { content: string }) {
           ),
           thead: ({ children }) => <thead className="border-b border-shield-edge-strong">{children}</thead>,
           th: ({ children }) => <th className="px-3 py-2 text-left font-semibold text-shield-fg">{children}</th>,
-          td: ({ children }) => <td className="border-b border-shield-edge/70 px-3 py-2 align-top text-shield-fg/90">{children}</td>,
+          td: ({ children }) => <td className="border-b border-shield-edge/70 px-3 py-2 align-top text-shield-fg/90">{withScriptureLinks(children)}</td>,
         }}
       >
         {content}

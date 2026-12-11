@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { Shield } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { LoginForm } from './LoginForm'
 import { SignUpForm } from './SignUpForm'
@@ -7,15 +6,17 @@ import LoadingSpinner from '../common/LoadingSpinner'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
+  /** One line telling a signed-out visitor what signing in unlocks here. */
+  reason?: string
 }
 
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, reason }: ProtectedRouteProps) {
   const { user, loading } = useAuth()
   const [view, setView] = useState<'login' | 'signup'>('login')
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-shield-void flex items-center justify-center">
+      <div className="min-h-screen bg-shield-canvas flex items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
     )
@@ -23,21 +24,20 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-shield-void flex items-center justify-center p-4">
+      <div className="min-h-screen bg-shield-canvas flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl border border-shield-edge bg-shield-panel shadow-2xl">
           <div className="flex items-center gap-2 px-6 pt-6 pb-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-shield-brand to-shield-brand-dim shadow-shield-glow-sm">
-              <Shield className="h-4 w-4 text-white" />
-            </div>
-            <span className="font-bold text-shield-fg">Shield AI</span>
+            <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" />
+            <span className="font-serif font-semibold text-shield-fg">Shield AI</span>
           </div>
+          {reason && <p className="-mt-1 px-6 pb-4 text-sm text-shield-muted">{reason}</p>}
 
           <div className="mx-6 mb-6 flex rounded-lg border border-shield-edge bg-shield-canvas p-1">
             <button
               onClick={() => setView('login')}
               className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
                 view === 'login'
-                  ? 'bg-shield-brand text-white shadow-shield-glow-sm'
+                  ? 'bg-shield-brand text-shield-on-brand shadow-shield-glow-sm'
                   : 'text-shield-muted hover:text-shield-fg'
               }`}
             >
@@ -47,7 +47,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
               onClick={() => setView('signup')}
               className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
                 view === 'signup'
-                  ? 'bg-shield-brand text-white shadow-shield-glow-sm'
+                  ? 'bg-shield-brand text-shield-on-brand shadow-shield-glow-sm'
                   : 'text-shield-muted hover:text-shield-fg'
               }`}
             >

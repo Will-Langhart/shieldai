@@ -8,9 +8,11 @@ interface AuthModalProps {
   initialView?: 'login' | 'signup'
   onClose: () => void
   onSuccess?: () => void
+  /** One line telling the visitor why they're being asked to sign in. */
+  reason?: string
 }
 
-export function AuthModal({ initialView = 'login', onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({ initialView = 'login', onClose, onSuccess, reason }: AuthModalProps) {
   const [view, setView] = useState<'login' | 'signup'>(initialView)
 
   // Close on Escape
@@ -52,11 +54,13 @@ export function AuthModal({ initialView = 'login', onClose, onSuccess }: AuthMod
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="rounded-lg p-1.5 text-shield-muted transition-colors hover:bg-shield-elevated hover:text-shield-fg"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
+        {reason && <p className="-mt-1 px-6 pb-4 text-sm text-shield-muted">{reason}</p>}
 
         {/* Tabs */}
         <div className="mx-6 mb-6 flex rounded-lg border border-shield-edge bg-shield-canvas p-1">

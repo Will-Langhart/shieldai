@@ -10,11 +10,13 @@ import { DenominationSelector } from '../../ui/DenominationSelector'
 import { UserButton } from '../../auth/UserButton'
 import { AuthModal } from '../../auth/AuthModal'
 import { useWarmTheme } from '../../../hooks/useWarmTheme'
+import { classifyChatError, type ChatErrorKind } from '../../../services/chatService'
 import {
   Plus,
   Search,
   ChevronDown,
   ArrowUp,
+  Square,
   ArrowDown,
   Check,
   Feather,
@@ -37,6 +39,8 @@ interface Message {
   role: 'user' | 'assistant'
   created_at: string // Changed from timestamp to created_at for enhanced storage compatibility
   timestamp?: string // Keep for backward compatibility
+  /** Set when the request for this reply failed; any partial text is kept. */
+  error?: { kind: ChatErrorKind; message: string }
   metadata?: {
     user_interactions?: {
       was_copied?: boolean
@@ -128,8 +132,10 @@ export function Chat() {
   const [renameValue, setRenameValue] = useState('')
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null)
+  // Aborts the in-flight reply when the user presses Stop.
+  const abortRef = useRef<AbortController | null>(null)
   const [showAuthModal, setShowAuthModal] = useState(false)
-  const { pref: themePref, cycle: cycleTheme, themeAttr } = useWarmTheme()
+  const { pref: themePref, cycle: cycleTheme } = useWarmTheme()
   const authSucceededRef = useRef(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const renameRef = useRef<HTMLInputElement>(null)
@@ -395,6 +401,8 @@ export function Chat() {
   // Core streaming call — shared by send and regenerate.
   const streamAssistantReply = async (text: string, opts?: { regenerate?: boolean }) => {
     setIsLoading(true)
+    const controller = new AbortController()
+    abortRef.current = controller
     try {
       const assistantMessageId = `assistant-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
       let assistantMessageAdded = false
@@ -430,28 +438,40 @@ export function Chat() {
           }
           loadConversations() // Always refresh sidebar after a message completes
         },
-        // onError: Handle errors
+        // onError: keep any partial text and mark the reply as failed, so the
+        // message renders an error notice (with retry) instead of fake prose.
         (error: Error) => {
           console.error('❌ Error in streaming:', error)
+          const failure = classifyChatError(error)
+          if (!assistantMessageAdded) {
+            assistantMessageAdded = true
+            setMessages(prev => [...prev, {
+              id: assistantMessageId,
+              content: '',
+              role: 'assistant',
+              created_at: new Date().toISOString(),
+              timestamp: new Date().toISOString(),
+              metadata: {},
+              error: failure,
+            }])
+            return
+          }
           setMessages(prev => prev.map(msg =>
-            msg.id === assistantMessageId
-              ? { ...msg, content: error.name === 'UpgradeRequired' ? error.message : 'Sorry, I encountered an error. Please try again.' }
-              : msg
+            msg.id === assistantMessageId ? { ...msg, error: failure } : msg
           ))
         },
-        { regenerate: opts?.regenerate }
+        { regenerate: opts?.regenerate, signal: controller.signal }
       )
     } catch (error) {
       console.error('❌ Error sending message:', error)
       const errorMessage: Message = {
         id: Date.now().toString(),
-        content: error instanceof Error && error.name === 'UpgradeRequired'
-          ? error.message
-          : 'Sorry, I encountered an error. Please try again.',
+        content: '',
         role: 'assistant',
         created_at: new Date().toISOString(),
         timestamp: new Date().toISOString(),
-        metadata: {}
+        metadata: {},
+        error: classifyChatError(error),
       }
       setMessages(prev => [...prev, errorMessage])
     } finally {
@@ -683,14 +703,26 @@ export function Chat() {
 
         <div className="flex-1" />
 
-        <button
-          onClick={handleSendMessage}
-          disabled={isLoading || !inputMessage.trim()}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-shield-brand text-shield-on-brand transition-all hover:bg-shield-brand-dim disabled:cursor-not-allowed disabled:opacity-35"
-          title="Send"
-        >
-          <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
-        </button>
+        {isLoading ? (
+          <button
+            onClick={() => abortRef.current?.abort()}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-shield-fg text-shield-canvas transition-opacity hover:opacity-85"
+            title="Stop generating"
+            aria-label="Stop generating"
+          >
+            <Square className="h-3 w-3" fill="currentColor" />
+          </button>
+        ) : (
+          <button
+            onClick={handleSendMessage}
+            disabled={!inputMessage.trim()}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-shield-brand text-shield-on-brand transition-all hover:bg-shield-brand-dim disabled:cursor-not-allowed disabled:opacity-35"
+            title="Send"
+            aria-label="Send"
+          >
+            <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
+          </button>
+        )}
       </div>
     </div>
   )
@@ -700,8 +732,7 @@ export function Chat() {
 
   return (
     <div
-      className="warm-theme flex h-screen bg-shield-canvas text-shield-fg"
-      {...themeAttr}
+      className="flex h-screen bg-shield-canvas text-shield-fg"
     >
       {/* Mobile drawer backdrop */}
       {expanded && (
@@ -974,6 +1005,7 @@ export function Chat() {
                           created_at: message.created_at || message.timestamp || new Date().toISOString()
                         }}
                         onRetry={handleRetry}
+                        onSignIn={() => setShowAuthModal(true)}
                         isLast={isLastAssistant && !isLoading}
                         isStreaming={isLastAssistant && isLoading}
                       />
@@ -1018,6 +1050,7 @@ export function Chat() {
       {showAuthModal && (
         <AuthModal
           initialView="signup"
+          reason="Create a free account to get your answer — your question is saved and sends as soon as you're in. The free plan includes 5 conversations a day."
           // AuthModal calls onSuccess then onClose; keep the pending message on
           // success so the signed-in effect can send it.
           onSuccess={() => { authSucceededRef.current = true }}

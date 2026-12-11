@@ -23,6 +23,9 @@
   --sh-accent: 232 180 76;
   --sh-accent-dim: 201 154 53;
   --sh-on-brand: 255 255 255;
+  --sh-danger: 248 113 113;
+  --sh-success: 74 222 128;
+  --sh-warning: 251 191 36;
   --shield-canvas: #1a1d24;
   --shield-canvas-soft: #151922;
   --shield-canvas-deep: #0f1218;
@@ -53,9 +56,9 @@
   --color-text-secondary: #9ca3af;
 }
 
-/* Warm, Claude-like palette for opted-in pages (chat, landing — see
-   hooks/useWarmTheme.ts). Follows the OS by default; data-warm-theme=
-   "light|dark" pins an explicit choice. */
+/* The app palette. _document puts .warm-theme on <html> for every page and
+   hooks/useWarmTheme.ts owns the choice. Follows the OS by default;
+   data-warm-theme="light|dark" pins an explicit choice. */
 .warm-theme {
   color-scheme: light;
   --sh-void: 237 232 220;
@@ -76,6 +79,9 @@
   --sh-accent: 217 43 61;
   --sh-accent-dim: 184 23 45;
   --sh-on-brand: 255 255 255;
+  --sh-danger: 185 28 28;
+  --sh-success: 21 128 61;
+  --sh-warning: 161 98 7;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -99,6 +105,9 @@
     --sh-accent: 242 107 114;
     --sh-accent-dim: 229 72 77;
     --sh-on-brand: 255 255 255;
+    --sh-danger: 248 113 113;
+    --sh-success: 74 222 128;
+    --sh-warning: 251 191 36;
   }
 }
 
@@ -122,6 +131,9 @@
   --sh-accent: 242 107 114;
   --sh-accent-dim: 229 72 77;
   --sh-on-brand: 255 255 255;
+  --sh-danger: 248 113 113;
+  --sh-success: 74 222 128;
+  --sh-warning: 251 191 36;
 }
 
 /* Re-point the legacy hex vars at the warm channels so plain CSS that reads
@@ -236,8 +248,7 @@ body {
   color: var(--color-text);
   transition: background-color 0.3s ease, color 0.3s ease;
   background-image:
-    radial-gradient(1200px 600px at 50% -18%, rgba(70, 161, 226, 0.2), transparent 62%),
-    radial-gradient(900px 460px at 100% 14%, rgba(232, 180, 76, 0.08), transparent 58%),
+    radial-gradient(1200px 600px at 50% -18%, rgb(var(--sh-brand) / 0.08), transparent 62%),
     linear-gradient(180deg, var(--shield-canvas-deep) 0%, var(--shield-canvas) 36%, var(--shield-canvas-soft) 100%);
   background-attachment: fixed;
 }
@@ -337,7 +348,7 @@ body {
   .shield-page-bg {
     @apply min-h-screen text-shield-fg;
     background:
-      radial-gradient(1000px 520px at 50% -25%, rgb(var(--sh-brand) / 0.2), transparent 65%),
+      radial-gradient(1000px 520px at 50% -25%, rgb(var(--sh-brand) / 0.07), transparent 65%),
       linear-gradient(180deg, rgb(var(--sh-deep) / 0.98) 0%, rgb(var(--sh-canvas) / 0.98) 42%, rgb(var(--sh-canvas) / 0.98) 100%);
   }
 

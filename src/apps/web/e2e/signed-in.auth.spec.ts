@@ -90,4 +90,75 @@ test.describe('signed in', () => {
     expect(requests[0].body).toMatchObject({ message: question, stream: true })
     expect(errors).toEqual([])
   })
+
+  test('chat links scripture references into the reader', async ({ page }) => {
+    await mockChatApi(page, 'In John 8:58 Jesus says, "Before Abraham was, I am."')
+    await page.goto('/chat')
+    const composer = page.locator('textarea').first()
+    await composer.fill('Did Jesus claim to be God?')
+    await composer.press('Enter')
+    await expect(page.getByRole('link', { name: 'John 8:58' })).toHaveAttribute('href', '/bible?ref=JHN.8.58')
+  })
+
+  test('a failed reply shows an error notice with retry, not a fake answer', async ({ page }) => {
+    let calls = 0
+    await page.route(
+      (url) => url.pathname === '/api/chat' || url.pathname === '/api/chat-rag',
+      (route) => {
+        calls++
+        if (calls === 1) return route.fulfill({ status: 500, json: { error: 'Internal server error' } })
+        return route.fulfill({ status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: 'Recovered answer.' })
+      },
+    )
+    await page.goto('/chat')
+    const composer = page.locator('textarea').first()
+    await composer.fill('Is the Bible reliable?')
+    await composer.press('Enter')
+    const alert = page.getByRole('alert').filter({ hasText: "couldn't finish that answer" })
+    await expect(alert).toBeVisible()
+    // No rating/copy actions on a failure.
+    await expect(page.getByRole('button', { name: 'Good response' })).toHaveCount(0)
+    await alert.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByText('Recovered answer.')).toBeVisible()
+    await expect(alert).toHaveCount(0)
+  })
+
+  test('a plan-locked request shows the server message without a retry button', async ({ page }) => {
+    const message = 'Scholarly mode is part of the Bible Student plan.'
+    await page.route(
+      (url) => url.pathname === '/api/chat' || url.pathname === '/api/chat-rag',
+      (route) => route.fulfill({ status: 403, json: { error: 'upgrade_required', message } }),
+    )
+    await page.goto('/chat')
+    const composer = page.locator('textarea').first()
+    await composer.fill('Steel-man the objection')
+    await composer.press('Enter')
+    const alert = page.getByRole('alert').filter({ hasText: message })
+    await expect(alert).toBeVisible()
+    await expect(alert.getByRole('button', { name: 'Try again' })).toHaveCount(0)
+  })
+
+  test('stop ends a streaming reply and keeps the composer usable', async ({ page }) => {
+    await page.route(
+      (url) => url.pathname === '/api/chat' || url.pathname === '/api/chat-rag',
+      async (route) => {
+        await new Promise((r) => setTimeout(r, 5_000))
+        return route.fulfill({ status: 200, headers: { 'Content-Type': 'text/plain' }, body: 'Too late.' }).catch(() => {})
+      },
+    )
+    await page.goto('/chat')
+    const composer = page.locator('textarea').first()
+    await composer.fill('Long question')
+    await composer.press('Enter')
+    await page.getByRole('button', { name: 'Stop generating' }).click()
+    await expect(page.getByRole('button', { name: 'Send' })).toBeVisible()
+    await expect(page.getByText('Too late.')).toHaveCount(0)
+  })
+
+  test('the reader opens a linked verse from /bible?ref=', async ({ page }) => {
+    await mockBibleApi(page)
+    await page.goto('/bible?ref=JHN.1.2')
+    await expect(page.locator('#verse-2')).toContainText('The same was in the beginning with God')
+    await expect(page.locator('#verse-2')).toHaveClass(/bg-shield-brand/)
+  })
 })

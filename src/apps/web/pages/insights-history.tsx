@@ -17,7 +17,7 @@ export default function InsightsHistoryPage({ userId }: InsightsHistoryPageProps
         description="View, manage, and analyze your AI-generated Bible insights history with Shield AI."
         path="/insights-history"
       />
-      <ProtectedRoute>
+      <ProtectedRoute reason="Sign in to see the AI insights you have generated.">
       <div className="shield-page-bg">
         <Header showNav />
         <main className="shield-page-shell py-10">

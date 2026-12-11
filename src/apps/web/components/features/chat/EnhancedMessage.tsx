@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useMessageInteractions } from '../../../hooks/useConversationTracking'
-import { Copy, Check, ThumbsUp, ThumbsDown, RotateCcw } from 'lucide-react'
+import { Copy, Check, ThumbsUp, ThumbsDown, RotateCcw, AlertCircle, Clock, Lock, WifiOff, LogIn } from 'lucide-react'
+import type { ChatErrorKind } from '../../../services/chatService'
 import { Markdown } from './Markdown'
 import { ShieldMark } from './ShieldMark'
 
@@ -10,6 +11,7 @@ interface EnhancedMessageProps {
     content: string
     role: 'user' | 'assistant'
     created_at: string
+    error?: { kind: ChatErrorKind; message: string }
     metadata?: {
       user_interactions?: {
         was_copied?: boolean
@@ -27,9 +29,11 @@ interface EnhancedMessageProps {
   isLast?: boolean
   /** True while this reply is still streaming in. */
   isStreaming?: boolean
+  /** Opens sign-in; offered when a reply failed because the session expired. */
+  onSignIn?: () => void
 }
 
-export function EnhancedMessage({ message, onRetry, isLast, isStreaming }: EnhancedMessageProps) {
+export function EnhancedMessage({ message, onRetry, isLast, isStreaming, onSignIn }: EnhancedMessageProps) {
   const [copied, setCopied] = useState(false)
 
   const { copyMessage, reactToMessage, isTracking } = useMessageInteractions(message.id)
@@ -67,6 +71,53 @@ export function EnhancedMessage({ message, onRetry, isLast, isStreaming }: Enhan
     )
   }
 
+  // Failed reply — keep any text that streamed before the failure, then a
+  // notice that says what happened and offers the one useful next step.
+  if (message.error) {
+    const { kind, message: text } = message.error
+    const Icon = kind === 'upgrade' ? Lock : kind === 'rate_limit' ? Clock : kind === 'network' ? WifiOff : kind === 'auth' ? LogIn : AlertCircle
+    const tone = kind === 'upgrade' || kind === 'auth' ? 'text-shield-brand' : kind === 'rate_limit' ? 'text-shield-warning' : 'text-shield-danger'
+    const canRetry = isLast && onRetry && kind !== 'upgrade' && kind !== 'auth'
+    return (
+      <div className="chat-message-in mb-8" role="alert">
+        {message.content && (
+          <div className="mb-3">
+            <Markdown content={message.content} />
+          </div>
+        )}
+        <div className="flex items-start gap-3 rounded-xl border border-shield-edge bg-shield-surface px-4 py-3">
+          <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm leading-relaxed text-shield-fg">
+              {message.content ? 'The answer was interrupted. ' : ''}{text}
+            </p>
+            {(canRetry || (kind === 'auth' && onSignIn)) && (
+              <div className="mt-2.5 flex gap-2">
+                {canRetry && (
+                  <button
+                    onClick={onRetry}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-shield-edge bg-shield-canvas px-3 py-1.5 text-[13px] font-medium text-shield-fg transition-colors hover:border-shield-edge-strong hover:bg-shield-elevated"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Try again
+                  </button>
+                )}
+                {kind === 'auth' && onSignIn && (
+                  <button
+                    onClick={onSignIn}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-shield-brand px-3 py-1.5 text-[13px] font-medium text-shield-on-brand transition-colors hover:bg-shield-brand-dim"
+                  >
+                    Sign in
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   // Assistant message — unboxed serif prose; the mark pulses while streaming
   // and the actions row stays visible on the latest reply, hover-only above it.
   return (
@@ -90,6 +141,7 @@ export function EnhancedMessage({ message, onRetry, isLast, isStreaming }: Enhan
               disabled={isTracking}
               className={`${actionButton} text-shield-muted`}
               title="Copy"
+              aria-label="Copy"
             >
               {copied ? <Check className="h-4 w-4 text-shield-brand" /> : <Copy className="h-4 w-4" />}
             </button>
@@ -98,6 +150,7 @@ export function EnhancedMessage({ message, onRetry, isLast, isStreaming }: Enhan
               disabled={isTracking}
               className={`${actionButton} ${reaction === 'helpful' ? 'text-shield-brand' : 'text-shield-muted'}`}
               title="Good response"
+              aria-label="Good response"
             >
               <ThumbsUp className="h-4 w-4" />
             </button>
@@ -106,6 +159,7 @@ export function EnhancedMessage({ message, onRetry, isLast, isStreaming }: Enhan
               disabled={isTracking}
               className={`${actionButton} ${reaction === 'not_helpful' ? 'text-red-500' : 'text-shield-muted'}`}
               title="Bad response"
+              aria-label="Bad response"
             >
               <ThumbsDown className="h-4 w-4" />
             </button>
@@ -114,6 +168,7 @@ export function EnhancedMessage({ message, onRetry, isLast, isStreaming }: Enhan
                 onClick={onRetry}
                 className={`${actionButton} text-shield-muted`}
                 title="Regenerate"
+              aria-label="Regenerate"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>

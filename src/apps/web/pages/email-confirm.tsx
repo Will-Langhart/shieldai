@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useRouter } from 'next/router';
+import { Seo } from '../components/Seo';
 
 export function EmailConfirm() {
   const { user } = useAuth();
@@ -28,12 +29,14 @@ export function EmailConfirm() {
   }, [confirmed, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-shield-canvas">
-      <div className="max-w-md w-full bg-shield-panel rounded-lg p-8 text-center">
+    <>
+    <Seo title="Confirm your email" description="Confirming your Shield AI account." path="/email-confirm" noindex />
+    <div className="min-h-screen flex items-center justify-center bg-shield-canvas p-4">
+      <div className="max-w-md w-full rounded-2xl border border-shield-edge bg-shield-panel p-8 text-center shadow-shield-card">
         {status === 'loading' && (
           <>
-            <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-              <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-16 h-16 bg-shield-brand rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-8 h-8 border-4 border-shield-on-brand border-t-transparent rounded-full animate-spin"></div>
             </div>
             <h2 className="text-2xl font-bold text-shield-fg mb-4">Confirming Email...</h2>
             <p className="text-shield-muted">Please wait while we confirm your email address.</p>
@@ -42,8 +45,8 @@ export function EmailConfirm() {
 
         {status === 'success' && (
           <>
-            <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 bg-shield-success rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-shield-on-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -51,7 +54,7 @@ export function EmailConfirm() {
             <p className="text-shield-muted mb-6">{message}</p>
             <button
               onClick={() => router.push('/chat')}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-6 py-3 bg-shield-brand text-shield-on-brand rounded-lg hover:bg-shield-brand-dim transition-colors"
             >
               Go to Chat
             </button>
@@ -60,8 +63,8 @@ export function EmailConfirm() {
 
         {status === 'error' && (
           <>
-            <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 bg-shield-danger rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-shield-on-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </div>
@@ -70,13 +73,13 @@ export function EmailConfirm() {
             <div className="space-y-2">
               <button
                 onClick={() => router.push('/chat')}
-                className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="w-full px-6 py-3 bg-shield-brand text-shield-on-brand rounded-lg hover:bg-shield-brand-dim transition-colors"
               >
                 Try Again
               </button>
               <button
                 onClick={() => router.push('/')}
-                className="w-full px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                className="w-full px-6 py-3 bg-shield-elevated text-shield-fg rounded-lg hover:bg-shield-edge-strong transition-colors"
               >
                 Go Home
               </button>
@@ -85,6 +88,7 @@ export function EmailConfirm() {
         )}
       </div>
     </div>
+    </>
   );
 }
 

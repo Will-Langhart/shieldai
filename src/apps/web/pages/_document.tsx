@@ -1,4 +1,5 @@
 import { Html, Head, Main, NextScript } from 'next/document'
+import { warmThemeBootScript } from '../hooks/useWarmTheme'
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://shieldai.cloud').replace(/\/$/, '')
 
@@ -29,7 +30,7 @@ const structuredData = {
 
 export default function Document() {
   return (
-    <Html lang="en">
+    <Html lang="en" className="warm-theme">
       <Head>
         {/* Page-level SEO (title, description, canonical, OG/Twitter) lives in
             the per-page <Seo> component. Keep only global, non-duplicated tags here. */}
@@ -38,7 +39,9 @@ export default function Document() {
         <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content="#0B0D12" />
+        <meta name="theme-color" content="#F5F2EA" />
+        {/* Apply the saved light/dark choice before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: warmThemeBootScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

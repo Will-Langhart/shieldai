@@ -65,7 +65,7 @@ const Footer = () => {
         <div className="mt-10 border-t border-shield-edge/60 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <p className="text-shield-muted text-sm">
-              © 2024 Shield AI. All rights reserved.
+              © {new Date().getFullYear()} Shield AI. All rights reserved.
             </p>
             <div className="mt-4 md:mt-0">
               <p className="text-shield-muted text-sm italic">

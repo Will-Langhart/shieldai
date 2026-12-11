@@ -113,7 +113,7 @@ export default function TestInsightsPage() {
                 <button
                   onClick={runHealthCheck}
                   disabled={loading}
-                  className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg transition-colors"
+                  className="px-4 py-2 bg-shield-brand hover:bg-shield-brand-dim disabled:opacity-50 text-shield-on-brand rounded-lg transition-colors"
                 >
                   {loading ? 'Checking...' : 'Health Check'}
                 </button>
@@ -121,16 +121,16 @@ export default function TestInsightsPage() {
                 <button
                   onClick={testSaveAndRetrieve}
                   disabled={loading}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg transition-colors"
+                  className="px-4 py-2 bg-shield-brand hover:bg-shield-brand-dim disabled:opacity-50 text-shield-on-brand rounded-lg transition-colors"
                 >
                   {loading ? 'Testing...' : 'Run Save Test'}
                 </button>
               </div>
 
               {error && (
-                <div className="mt-4 p-4 bg-red-900/20 border border-red-500/50 rounded-lg">
-                  <h3 className="text-red-400 font-medium mb-2">Error:</h3>
-                  <p className="text-red-300">{error}</p>
+                <div className="mt-4 p-4 bg-shield-danger/10 border border-shield-danger/30 rounded-lg">
+                  <h3 className="text-shield-danger font-medium mb-2">Error:</h3>
+                  <p className="text-shield-danger">{error}</p>
                 </div>
               )}
 
@@ -138,11 +138,11 @@ export default function TestInsightsPage() {
                 <div className="mt-6 space-y-4">
                   <div className={`p-4 border rounded-lg ${
                     healthCheckResult.success 
-                      ? 'bg-green-900/20 border-green-500/50' 
-                      : 'bg-red-900/20 border-red-500/50'
+                      ? 'bg-shield-success/10 border-shield-success/30' 
+                      : 'bg-shield-danger/10 border-shield-danger/30'
                   }`}>
                     <h3 className={`font-medium mb-2 ${
-                      healthCheckResult.success ? 'text-green-400' : 'text-red-400'
+                      healthCheckResult.success ? 'text-shield-success' : 'text-shield-danger'
                     }`}>
                       {healthCheckResult.success ? '✅' : '❌'} Health Check Results:
                     </h3>
@@ -160,8 +160,8 @@ export default function TestInsightsPage() {
 
               {testResult && (
                 <div className="mt-6 space-y-4">
-                  <div className="p-4 bg-green-900/20 border border-green-500/50 rounded-lg">
-                    <h3 className="text-green-400 font-medium mb-2">✅ Test Results:</h3>
+                  <div className="p-4 bg-shield-success/10 border border-shield-success/30 rounded-lg">
+                    <h3 className="text-shield-success font-medium mb-2">✅ Test Results:</h3>
                     <div className="space-y-2 text-sm">
                       <p><strong>Save Success:</strong> {testResult.save_result.success ? 'Yes' : 'No'}</p>
                       <p><strong>Retrieve Success:</strong> {testResult.retrieve_result.success ? 'Yes' : 'No'}</p>
@@ -193,3 +193,8 @@ export default function TestInsightsPage() {
     </>
   )
 }
+
+// Developer diagnostics only: it writes test rows through the insights API.
+// Never served in production.
+export const getServerSideProps: GetServerSideProps = async () =>
+  process.env.NODE_ENV === 'production' ? { notFound: true } : { props: {} }

@@ -29,10 +29,12 @@ module.exports = {
           accent: 'rgb(var(--sh-accent) / <alpha-value>)',
           'accent-dim': 'rgb(var(--sh-accent-dim) / <alpha-value>)',
           'on-brand': 'rgb(var(--sh-on-brand) / <alpha-value>)',
+          danger: 'rgb(var(--sh-danger) / <alpha-value>)',
+          success: 'rgb(var(--sh-success) / <alpha-value>)',
+          warning: 'rgb(var(--sh-warning) / <alpha-value>)',
         },
         'shield-black': '#000000',
         'shield-white': '#FFFFFF',
-        'shield-blue': '#46A1E2',
         'shield-gray': '#1a1a1a',
         'shield-light-gray': '#2a2a2a',
       },
@@ -49,17 +51,17 @@ module.exports = {
         'shield-mesh':
           'radial-gradient(at 40% 20%, rgb(var(--sh-brand) / 0.08) 0px, transparent 50%), radial-gradient(at 80% 0%, rgb(var(--sh-accent) / 0.06) 0px, transparent 45%), radial-gradient(at 0% 50%, rgb(var(--sh-brand) / 0.05) 0px, transparent 40%)',
         'gradient-shield-brand':
-          'linear-gradient(135deg, #46A1E2 0%, #2E8BC4 45%, #1E6A9E 100%)',
+          'linear-gradient(135deg, rgb(var(--sh-brand)) 0%, rgb(var(--sh-brand-dim)) 100%)',
         'gradient-shield-hero':
-          'linear-gradient(165deg, #12151C 0%, #1A1D24 38%, #1E2430 72%, #232A38 100%)',
+          'linear-gradient(165deg, rgb(var(--sh-deep)) 0%, rgb(var(--sh-canvas)) 100%)',
         'gradient-shield-footer':
-          'linear-gradient(to top, #12151C 0%, #1A1D24 45%, #2C303A 100%)',
+          'linear-gradient(to top, rgb(var(--sh-deep)) 0%, rgb(var(--sh-canvas)) 100%)',
       },
       boxShadow: {
         'shield-glow': '0 0 60px -12px rgb(var(--sh-brand) / 0.35)',
         'shield-glow-sm': '0 0 32px -8px rgb(var(--sh-brand) / 0.28)',
         'shield-card':
-          '0 20px 50px -24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04)',
+          '0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -18px rgba(0, 0, 0, 0.22)',
         'shield-inset': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
       },
       animation: {

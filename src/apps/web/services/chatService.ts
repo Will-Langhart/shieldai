@@ -2,23 +2,40 @@ import { apiService } from './api'
 import { devFallbackToken } from '../lib/test-token'
 import { ChatMessage, Conversation } from '../types/chat'
 
-/**
- * Error for a failed chat request. Plan-limit denials (403 upgrade_required)
- * carry the server's user-facing message and are named 'UpgradeRequired'.
- */
+/** What went wrong with a chat request; drives how the chat UI shows it. */
+export type ChatErrorKind = 'upgrade' | 'rate_limit' | 'auth' | 'network' | 'server'
+
+function namedError(kind: ChatErrorKind, message: string): Error {
+  const err = new Error(message)
+  err.name = kind
+  return err
+}
+
+/** Maps any thrown value from a chat call to a kind and a user-facing message. */
+export function classifyChatError(error: unknown): { kind: ChatErrorKind; message: string } {
+  const e = error as Error | undefined
+  const kinds: ChatErrorKind[] = ['upgrade', 'rate_limit', 'auth', 'network', 'server']
+  if (e && kinds.includes(e.name as ChatErrorKind)) return { kind: e.name as ChatErrorKind, message: e.message }
+  // fetch() rejects with a TypeError when the network is unreachable.
+  if (e instanceof TypeError) {
+    return { kind: 'network', message: "Couldn't reach Shield AI. Check your connection and try again." }
+  }
+  return { kind: 'server', message: "Shield AI couldn't finish that answer. Please try again." }
+}
+
 async function chatErrorFromResponse(response: Response): Promise<Error> {
-  try {
-    const body = await response.json()
-    if (body?.error === 'upgrade_required' && body.message) {
-      const err = new Error(body.message)
-      err.name = 'UpgradeRequired'
-      return err
-    }
-    if (response.status === 429 && typeof body?.error === 'string') {
-      return new Error(body.error)
-    }
-  } catch {}
-  return new Error(`HTTP error! status: ${response.status}`)
+  let body: any = null
+  try { body = await response.json() } catch {}
+  if (body?.error === 'upgrade_required') {
+    return namedError('upgrade', body.message || 'This needs a paid plan.')
+  }
+  if (response.status === 429) {
+    return namedError('rate_limit', typeof body?.error === 'string' ? body.error : 'Too many requests. Please wait a moment and try again.')
+  }
+  if (response.status === 401) {
+    return namedError('auth', 'Your session has expired. Sign in again to continue.')
+  }
+  return namedError('server', "Shield AI couldn't finish that answer. Please try again.")
 }
 
 export class ChatService {
@@ -122,9 +139,13 @@ export class ChatService {
     onChunk: (chunk: string) => void,
     onComplete: (fullMessage: ChatMessage) => void,
     onError: (error: Error) => void,
-    options?: { regenerate?: boolean }
+    options?: { regenerate?: boolean; signal?: AbortSignal }
   ): Promise<void> {
     const regenerate = !!options?.regenerate;
+    const signal = options?.signal;
+    // Hoisted so a user-initiated stop can still hand back what streamed.
+    let fullText = '';
+    let returnedConversationId: string | undefined = conversationId;
     try {
       // Get auth token from Supabase
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -138,7 +159,7 @@ export class ChatService {
       const supabase = createClient(supabaseUrl, supabaseAnonKey);
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
-        throw new Error('Please sign in to send messages');
+        throw namedError('auth', 'Sign in to send messages.');
       }
       const token = session.access_token;
 
@@ -163,9 +184,12 @@ export class ChatService {
             mode,
             stream: true,
             regenerate
-          })
+          }),
+          signal
         });
       } catch (ragError) {
+        // A stop is not a failure; never retry it against the fallback.
+        if ((ragError as Error)?.name === 'AbortError') throw ragError;
         // The fallback endpoint has no regenerate semantics, so don't use it for
         // regeneration — surface the error instead of duplicating the user turn.
         if (regenerate) throw ragError;
@@ -181,7 +205,8 @@ export class ChatService {
             conversationId,
             mode,
             stream: true
-          })
+          }),
+          signal
         });
       }
 
@@ -190,7 +215,7 @@ export class ChatService {
       }
 
       // Capture conversation ID from response header before reading body
-      const returnedConversationId = response.headers.get('x-conversation-id') || conversationId || undefined;
+      returnedConversationId = response.headers.get('x-conversation-id') || conversationId || undefined;
 
       // Handle streaming response
       const reader = response.body?.getReader();
@@ -198,7 +223,6 @@ export class ChatService {
         throw new Error('No response body reader available');
       }
 
-      let fullText = '';
       const decoder = new TextDecoder();
 
       while (true) {
@@ -220,6 +244,17 @@ export class ChatService {
 
       onComplete(completeMessage);
     } catch (error) {
+      if ((error as Error)?.name === 'AbortError') {
+        // Stopped by the user: keep the partial answer as the reply.
+        onComplete({
+          id: Date.now().toString(),
+          content: fullText,
+          role: 'assistant',
+          timestamp: new Date(),
+          conversationId: returnedConversationId
+        } as ChatMessage & { conversationId?: string });
+        return;
+      }
       console.error('Error sending streaming message:', error);
       onError(error as Error);
     }
