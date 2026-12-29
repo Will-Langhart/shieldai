@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 
 interface SelectedText {
+  id: string
   text: string
   startOffset: number
   endOffset: number
@@ -105,6 +106,7 @@ export function SmartTextSelection({ passage, onInsightGenerated, onImageGenerat
     })
 
     const selectedTextData: SelectedText = {
+      id: verse.id,
       text: selectedText,
       startOffset: range.startOffset,
       endOffset: range.endOffset,
@@ -152,11 +154,11 @@ export function SmartTextSelection({ passage, onInsightGenerated, onImageGenerat
         },
         body: JSON.stringify({
           passage: {
-            id: selectedText.id || 'unknown',
+            id: passage.id,
             reference: selectedText.reference,
             text: selectedText.text,
             verses: [{
-              id: selectedText.id || 'unknown',
+              id: selectedText.id,
               text: selectedText.text,
               reference: selectedText.reference,
               verseNumber: selectedText.verseNumber || 1,
@@ -325,7 +327,7 @@ export function SmartTextSelection({ passage, onInsightGenerated, onImageGenerat
             {/* Selected Text */}
             <div className="mb-4 p-4 bg-shield-panel rounded-lg">
               <p className="text-shield-fg italic text-lg leading-relaxed">
-                "{selectedText.text}"
+                &quot;{selectedText.text}&quot;
               </p>
             </div>
 
@@ -437,7 +439,7 @@ export function SmartTextSelection({ passage, onInsightGenerated, onImageGenerat
                   />
                   {generatedImage.revisedPrompt && (
                     <p className="text-xs text-shield-muted mt-2 italic">
-                      Generated from: "{generatedImage.revisedPrompt}"
+                      Generated from: &quot;{generatedImage.revisedPrompt}&quot;
                     </p>
                   )}
                 </div>

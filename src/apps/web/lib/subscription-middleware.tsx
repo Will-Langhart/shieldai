@@ -223,7 +223,7 @@ export const withFeatureGate = <P extends object>(
   requiredFeature: string,
   fallbackComponent?: React.ComponentType<any>
 ) => {
-  return (props: P & { userId?: string }) => {
+  return function FeatureGate(props: P & { userId?: string }) {
     const [hasAccess, setHasAccess] = React.useState<boolean | null>(null);
     const { userId } = props;
 

@@ -233,7 +233,7 @@ export function AIDiagnostics({ onClose }: AIDiagnosticsProps) {
           {!diagnostics && !isRunning && (
             <div className="text-center py-8 text-shield-muted">
               <AlertCircle className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Click "Run Diagnostics" to check AI system status</p>
+              <p>Click &quot;Run Diagnostics&quot; to check AI system status</p>
             </div>
           )}
         </div>

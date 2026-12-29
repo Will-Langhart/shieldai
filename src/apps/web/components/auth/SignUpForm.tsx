@@ -55,7 +55,7 @@ export const SignUpForm= ({ onSwitchToLogin }: SignUpFormProps) => {
           </div>
           <h2 className="text-2xl font-bold text-shield-fg mb-4">Check your email</h2>
           <p className="text-shield-muted mb-6">
-            We've sent you a confirmation link. Please check your email and click the link to verify your account.
+            We&#39;ve sent you a confirmation link. Please check your email and click the link to verify your account.
           </p>
           <button
             onClick={onSwitchToLogin}

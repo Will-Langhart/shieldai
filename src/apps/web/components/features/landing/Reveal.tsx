@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface RevealProps {
-  children: ReactNode
+  children: React.ReactElement | React.ReactElement[]
   className?: string
   /** Stagger delay in ms */
   delay?: number

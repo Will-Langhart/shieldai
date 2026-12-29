@@ -25,16 +25,18 @@ const WarmThemeContext = createContext<WarmThemeValue>({ pref: 'system', cycle: 
  * page, portal and overscroll area shares it.
  */
 export function WarmThemeProvider({ children }: { children: React.ReactNode }) {
-  const [pref, setPref] = useState<WarmThemePref>('system')
+  const [pref, setPref] = useState<WarmThemePref | null>(null)
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem(WARM_THEME_STORAGE_KEY)
-      if (stored === 'light' || stored === 'dark') setPref(stored)
-    } catch {}
+      setPref(stored === 'light' || stored === 'dark' ? stored : 'system')
+    } catch { setPref('system') }
   }, [])
 
   useEffect(() => {
+    // Preserve the boot script’s choice until storage has been read.
+    if (pref === null) return
     const root = document.documentElement
     root.classList.add('warm-theme')
     if (pref === 'system') root.removeAttribute('data-warm-theme')
@@ -56,13 +58,13 @@ export function WarmThemeProvider({ children }: { children: React.ReactNode }) {
 
   const cycle = useCallback(() => {
     setPref(prev => {
-      const next = ORDER[(ORDER.indexOf(prev) + 1) % ORDER.length]
+      const next = ORDER[(ORDER.indexOf(prev ?? 'system') + 1) % ORDER.length]
       try { localStorage.setItem(WARM_THEME_STORAGE_KEY, next) } catch {}
       return next
     })
   }, [])
 
-  return <WarmThemeContext.Provider value={{ pref, cycle }}>{children}</WarmThemeContext.Provider>
+  return <WarmThemeContext.Provider value={{ pref: pref ?? 'system', cycle }}>{children}</WarmThemeContext.Provider>
 }
 
 export function useWarmTheme() {

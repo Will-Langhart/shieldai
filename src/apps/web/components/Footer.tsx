@@ -32,7 +32,7 @@ export function Footer() {
               Scripture
             </h3>
             <blockquote className="text-sm text-gray-400 italic">
-              "For God so loved the world, that he gave his only Son, that whoever believes in him should not perish but have eternal life."
+              &quot;For God so loved the world, that he gave his only Son, that whoever believes in him should not perish but have eternal life.&quot;
             </blockquote>
             <cite className="text-xs text-gray-500 block mt-2">John 3:16</cite>
           </div>

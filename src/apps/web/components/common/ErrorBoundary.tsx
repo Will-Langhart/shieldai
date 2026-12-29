@@ -57,7 +57,7 @@ class ErrorBoundary extends Component<Props, State> {
             </div>
             <div className="mt-2">
               <p className="text-sm text-gray-500">
-                We're sorry, but something unexpected happened. Please try refreshing the page.
+                We&#39;re sorry, but something unexpected happened. Please try refreshing the page.
               </p>
               {process.env.NODE_ENV === 'development' && this.state.error && (
                 <details className="mt-4">

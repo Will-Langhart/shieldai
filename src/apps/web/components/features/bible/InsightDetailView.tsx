@@ -365,7 +365,7 @@ export function InsightDetailView({
         
         {/* Passage Text */}
         <div className="bg-shield-panel rounded-lg p-4 mb-4">
-          <p className="text-shield-fg leading-relaxed italic">"{insight.passage_text}"</p>
+          <p className="text-shield-fg leading-relaxed italic">&quot;{insight.passage_text}&quot;</p>
         </div>
 
         {/* Metadata */}
@@ -873,7 +873,7 @@ export function InsightDetailView({
               {generatedImage.revisedPrompt && (
                 <div className="p-4 bg-shield-panel rounded-lg">
                   <h4 className="text-sm font-medium text-shield-fg mb-2">Generated from:</h4>
-                  <p className="text-sm text-shield-muted italic">"{generatedImage.revisedPrompt}"</p>
+                  <p className="text-sm text-shield-muted italic">&quot;{generatedImage.revisedPrompt}&quot;</p>
                 </div>
               )}
 

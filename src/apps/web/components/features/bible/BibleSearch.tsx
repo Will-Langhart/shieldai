@@ -63,7 +63,7 @@ const BibleSearch: React.FC<BibleSearchProps> = ({
       {results && !isSearching && (
         <div className="mt-6 space-y-4">
           <div className="text-sm text-gray-600">
-            Found {results.total_results} results for "{results.query}"
+            Found {results.total_results} results for &quot;{results.query}&quot;
           </div>
           
           <div className="space-y-3">

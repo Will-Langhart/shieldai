@@ -107,7 +107,7 @@ export function Markdown({ content }: { content: string }) {
             </blockquote>
           ),
           hr: () => <hr className="my-6 border-shield-edge" />,
-          code: ({ className, children, ...props }) => {
+          code: ({ className, children, node: _node, ref: _ref, ...props }) => {
             const isInline = !className
             if (isInline) {
               return (

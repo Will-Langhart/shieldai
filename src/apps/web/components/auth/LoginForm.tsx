@@ -85,7 +85,7 @@ export const LoginForm= ({ onSuccess, onSwitchToSignUp }: LoginFormProps) => {
 
         <div className="mt-6 text-center">
           <p className="text-shield-muted">
-            Don't have an account?{' '}
+            Don&#39;t have an account?{' '}
             <button
               onClick={onSwitchToSignUp}
               className="font-medium text-shield-brand hover:text-shield-brand"

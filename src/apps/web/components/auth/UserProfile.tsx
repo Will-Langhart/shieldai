@@ -159,7 +159,7 @@ export const UserProfile= ({ onClose }: UserProfileProps) => {
               <p className="text-shield-fg text-sm font-medium">Christian Denomination</p>
             </div>
             <p className="text-shield-muted text-xs">
-              Select your denomination so Shield AI can tailor responses to your tradition's theology and perspective.
+              Select your denomination so Shield AI can tailor responses to your tradition&#39;s theology and perspective.
             </p>
             <select
               value={denomination}

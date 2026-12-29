@@ -18,9 +18,9 @@ export default async function handler(
   try {
     const { userId, conversationId, type } = req.query;
 
-    if (type === 'user-insights' && userId) {
+    if (type === 'user-insights' && typeof userId === 'string' && userId) {
       // Get user-specific insights
-      const insights = enhancedConversationStorage.getUserInsights(userId as string);
+      const insights = enhancedConversationStorage.getUserInsights(userId);
       
       logger.info('Retrieved user insights', { cid, userId });
       return res.status(200).json({ insights });

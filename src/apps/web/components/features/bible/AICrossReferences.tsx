@@ -272,7 +272,7 @@ export function AICrossReferences({ passage, onReferenceSelect }: AICrossReferen
                     </button>
                   </div>
                   <p className="text-shield-fg text-sm leading-relaxed mb-2">
-                    "{reference.text}"
+                    &quot;{reference.text}&quot;
                   </p>
                   <p className="text-shield-muted text-sm">
                     {reference.relevance}

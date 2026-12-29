@@ -1175,7 +1175,7 @@ export function AIBibleInsights({ passage, version }: AIBibleInsightsProps) {
                         <p className="text-shield-fg text-sm leading-relaxed mb-2">{father.interpretation}</p>
                         {father.quote && (
                           <blockquote className="border-l-2 border-amber-400/50 pl-3 text-shield-muted text-xs italic">
-                            "{father.quote}"
+                            &quot;{father.quote}&quot;
                           </blockquote>
                         )}
                       </div>
@@ -1457,7 +1457,7 @@ export function AIBibleInsights({ passage, version }: AIBibleInsightsProps) {
               {generatedImage.revisedPrompt && (
                 <div className="p-4 bg-shield-panel rounded-lg">
                   <h4 className="text-sm font-medium text-shield-fg mb-2">Generated from:</h4>
-                  <p className="text-sm text-shield-muted italic">"{generatedImage.revisedPrompt}"</p>
+                  <p className="text-sm text-shield-muted italic">&quot;{generatedImage.revisedPrompt}&quot;</p>
                 </div>
               )}
 

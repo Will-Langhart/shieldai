@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 
 const Footer = () => {
@@ -25,14 +26,14 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2">
               <li>
-                <a href="/bible" className="text-shield-muted hover:text-shield-fg text-sm transition-colors">
+                <Link href="/bible" className="text-shield-muted hover:text-shield-fg text-sm transition-colors">
                   Bible Study
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/chat" className="text-shield-muted hover:text-shield-fg text-sm transition-colors">
+                <Link href="/chat" className="text-shield-muted hover:text-shield-fg text-sm transition-colors">
                   AI Chat
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -69,7 +70,7 @@ const Footer = () => {
             </p>
             <div className="mt-4 md:mt-0">
               <p className="text-shield-muted text-sm italic">
-                "For I know the plans I have for you," declares the Lord, "plans to prosper you and not to harm you, to give you hope and a future." - Jeremiah 29:11
+                &quot;For I know the plans I have for you,&quot; declares the Lord, &quot;plans to prosper you and not to harm you, to give you hope and a future.&quot; - Jeremiah 29:11
               </p>
             </div>
           </div>
