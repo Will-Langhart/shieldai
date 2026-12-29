@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { JournalNoteEditor } from './JournalNoteEditor'
 import { devFallbackToken } from '../../../lib/test-token'
+import { ShieldMark } from '../chat/ShieldMark'
 import {
   Brain,
   BookOpen,
@@ -15,7 +16,6 @@ import {
   Share2,
   Bookmark,
   Star,
-  Shield,
   Target,
   Users,
   Award,
@@ -410,7 +410,7 @@ export function InsightDetailView({
         {/* Shield AI Header */}
         <div className="bg-gradient-to-r from-shield-brand to-shield-accent-dim rounded-lg p-4 text-shield-on-brand">
           <div className="flex items-center space-x-3 mb-2">
-            <Shield className="h-6 w-6" />
+            <ShieldMark className="h-6 w-6" />
             <h3 className="text-lg font-semibold">Shield AI Apologetics Insights</h3>
           </div>
           <p className="text-shield-on-brand/80 text-sm">
@@ -731,7 +731,7 @@ export function InsightDetailView({
               className="w-full flex items-center justify-between p-4 text-left hover:bg-shield-panel transition-colors"
             >
               <div className="flex items-center space-x-3">
-                <Search className="h-5 w-5 text-orange-400" />
+                <Search className="h-5 w-5 text-shield-brand" />
                 <span className="font-medium text-shield-fg">Historical Context</span>
               </div>
               {expandedSections.has('history') ? (
@@ -806,7 +806,7 @@ export function InsightDetailView({
               className="w-full flex items-center justify-between p-4 text-left hover:bg-shield-panel transition-colors"
             >
               <div className="flex items-center space-x-3">
-                <Heart className="h-5 w-5 text-pink-400" />
+                <Heart className="h-5 w-5 text-shield-brand" />
                 <span className="font-medium text-shield-fg">Prayer Points</span>
                 <span className="text-sm text-shield-muted">({insight.prayer_points.length})</span>
               </div>
@@ -820,7 +820,7 @@ export function InsightDetailView({
               <div className="p-4 border-t border-shield-panel space-y-2">
                 {insight.prayer_points.map((point, index) => (
                   <div key={index} className="flex items-start space-x-3">
-                    <span className="text-pink-400 font-medium text-sm mt-1">{index + 1}.</span>
+                    <span className="text-shield-brand font-medium text-sm mt-1">{index + 1}.</span>
                     <p className="text-shield-fg text-sm">{point}</p>
                   </div>
                 ))}
@@ -838,7 +838,7 @@ export function InsightDetailView({
 
       {/* Image Generation Modal */}
       {showImageModal && generatedImage && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-shield-canvas border border-shield-panel rounded-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-3">

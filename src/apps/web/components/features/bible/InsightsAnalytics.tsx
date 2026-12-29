@@ -467,7 +467,7 @@ export function InsightsAnalytics({ insights, userId }: InsightsAnalyticsProps) 
         {/* Recent Activity */}
         <div className="bg-shield-canvas border border-shield-panel rounded-lg p-6">
           <h3 className="text-lg font-semibold text-shield-fg mb-4 flex items-center">
-            <Activity className="h-5 w-5 text-orange-400 mr-2" />
+            <Activity className="h-5 w-5 text-shield-brand mr-2" />
             Recent Activity
           </h3>
           <div className="space-y-3">
