@@ -8,9 +8,10 @@ for (const path of ["/", "/bible", "/chat"]) {
     const res = await request.get(path);
     expect(res.ok()).toBe(true);
     const html = await res.text();
-    expect(html).toMatch(/<title>[^<]*Shield AI[^<]*<\/title>/);
-    expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/);
+    // Next 15 adds data-next-head attributes; the SEO text itself is unchanged.
+    expect(html).toMatch(/<title[^>]*>[^<]*Shield AI[^<]*<\/title>/);
+    expect(html).toMatch(/<meta[^>]*name="description"[^>]*content="[^"]{20,}"/);
     const canonical = `https://shieldai.cloud${path === "/" ? "" : path}`;
-    expect(html).toMatch(new RegExp(`<link rel="canonical" href="${canonical}/?"`));
+    expect(html).toMatch(new RegExp(`<link[^>]*rel="canonical"[^>]*href="${canonical}/?"`));
   });
 }
