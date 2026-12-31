@@ -12,7 +12,7 @@ export function middleware(req: NextRequest, _ev: NextFetchEvent) {
       cid,
       path: url.pathname,
       method: req.method,
-      ip: req.ip,
+      ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || undefined,
       ua: req.headers.get('user-agent') || undefined,
     };
     // eslint-disable-next-line no-console
