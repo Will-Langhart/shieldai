@@ -434,8 +434,6 @@ shieldai/
         │   ├── setup-database.sql
         │   ├── setup-storage.sql
         │   └── study-plans.sql
-        ├── secrets/                 # Secret files (secure)
-        │   └── temp_key.txt
         └── env.example              # Environment template
 ```
 
@@ -674,7 +672,7 @@ npm run sync-domain
 
 ### Environment Security
 - All sensitive files are in `src/config/env/` (gitignored)
-- Secrets are stored in `src/config/secrets/`
+- API keys are read from environment variables; see `.env.example`
 - Environment templates are provided for easy setup
 
 ### API Security

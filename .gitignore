@@ -19,6 +19,8 @@ out/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 .env.local
 .env.development.local
 .env.test.local
@@ -26,7 +28,13 @@ out/
 
 # Environment files directory (contains sensitive data)
 config/env/
+src/config/env/
 !config/env/.gitkeep
+!src/config/env/.gitkeep
+
+# Local secret files (never commit keys)
+src/config/secrets/
+config/secrets/
 
 # Logs
 logs/

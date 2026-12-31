@@ -67,9 +67,17 @@ export class InsightsPineconeService {
   private static backoffMs = Number(process.env.PINECONE_BACKOFF_MS || 300);
   private static targetDim = Number(process.env.PINECONE_DIMENSION || 1024);
 
-  // Hardcoded Pinecone configuration (temporary fix for env loading issue)
-  private static PINECONE_API_KEY = 'pcsk_3MJJaR_EjBt6ktRBUfLAmCTa8DTtQpRBKtwDKB657XofsBYVY6S9aWXxrLCtpvkUGuCULy';
-  private static SHIELDAI_INDEX_HOST = 'shieldai-smb4qh6.svc.aped-4627-b74a.pinecone.io';
+  private static getPineconeApiKey(): string {
+    const apiKey = process.env.PINECONE_API_KEY || '';
+    if (!apiKey) {
+      throw new Error('Missing Pinecone configuration. Ensure PINECONE_API_KEY is set.');
+    }
+    return apiKey;
+  }
+
+  private static getIndexHost(): string {
+    return process.env.PINECONE_INDEX_HOST || 'shieldai-smb4qh6.svc.aped-4627-b74a.pinecone.io';
+  }
 
   // Utility: sleep
   private static async sleep(ms: number) {
@@ -417,10 +425,10 @@ export class InsightsPineconeService {
     filters: any
   ): Promise<InsightSearchResult[]> {
     try {
-      const response = await fetch(`https://${this.SHIELDAI_INDEX_HOST}/query`, {
+      const response = await fetch(`https://${this.getIndexHost()}/query`, {
         method: 'POST',
         headers: {
-          'Api-Key': this.PINECONE_API_KEY,
+          'Api-Key': this.getPineconeApiKey(),
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -467,10 +475,10 @@ export class InsightsPineconeService {
       
       while (true) {
         try {
-          const res = await fetch(`https://${this.SHIELDAI_INDEX_HOST}/vectors/upsert`, {
+          const res = await fetch(`https://${this.getIndexHost()}/vectors/upsert`, {
             method: 'POST',
             headers: { 
-              'Api-Key': this.PINECONE_API_KEY, 
+              'Api-Key': this.getPineconeApiKey(), 
               'Content-Type': 'application/json' 
             },
             body: JSON.stringify({
