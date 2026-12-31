@@ -4,7 +4,8 @@
 const fetch = require('node-fetch');
 
 async function testPineconeConnection() {
-  const apiKey = 'pcsk_3MJJaR_EjBt6ktRBUfLAmCTa8DTtQpRBKtwDKB657XofsBYVY6S9aWXxrLCtpvkUGuCULy';
+  const apiKey = process.env.PINECONE_API_KEY;
+  if (!apiKey) throw new Error('PINECONE_API_KEY is required');
   
   try {
     console.log('Testing Pinecone connection...');

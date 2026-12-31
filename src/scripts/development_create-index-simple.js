@@ -1,6 +1,7 @@
 const { Pinecone } = require('@pinecone-database/pinecone');
 
-const API_KEY = 'pcsk_2hg47f_SqUMV911FXV5RnMccoDnQMKKnopEkRpGkVCCNyDKGRUu5y97hiWcyUibc6jUkne';
+const API_KEY = process.env.PINECONE_API_KEY;
+if (!API_KEY) throw new Error('PINECONE_API_KEY is required');
 const INDEX_NAME = 'shieldai';
 
 async function createIndex() {
